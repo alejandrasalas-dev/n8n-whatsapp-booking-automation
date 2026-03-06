@@ -1,0 +1,1241 @@
+{
+  "name": "Conversational Commerce Engine",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ep-chat-id",
+              "name": "chat_id",
+              "value": "={{ $json?.body?.results?.[0]?.from }}",
+              "type": "string"
+            },
+            {
+              "id": "ep-audio-url",
+              "name": "audio_url",
+              "value": "={{ $json?.body?.results?.[0]?.message?.url }}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        5328,
+        416
+      ],
+      "id": "d3bbbe50-ffd2-4eb5-b3ed-ce4e65e7653a",
+      "name": "Extract Phone"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "img-check-001",
+              "leftValue": "={{ $('Format Service Response').item.json.image_url }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        8176,
+        176
+      ],
+      "id": "c2d112a1-da86-4bc3-ab4f-16a7974fa310",
+      "name": "Has Product Image?"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json?.body?.results?.[0]?.message?.type }}",
+                    "rightValue": "TEXT",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "2b435080-f3be-45bd-9ee2-461289d81771"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Text"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ce02913f-6854-4bc5-915f-b6073adb64ab",
+                    "leftValue": "={{ $json?.body?.results?.[0]?.message?.type }}",
+                    "rightValue": "AUDIO",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Audio"
+            }
+          ]
+        },
+        "looseTypeValidation": true
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        5104,
+        320
+      ],
+      "id": "0f55debe-99ff-4af8-a5bf-bcfb41a8c603",
+      "name": "Route by Message Type"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "etm-user-text",
+              "name": "user_text",
+              "value": "={{ $json?.body?.results?.[0]?.message?.text?.trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "etm-phone",
+              "name": "chat_id",
+              "value": "={{ $json?.body?.results?.[0]?.from }}",
+              "type": "string"
+            },
+            {
+              "id": "etm-msg-id",
+              "name": "message_id",
+              "value": "={{ $json?.body?.results?.[0]?.messageId }}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        5776,
+        224
+      ],
+      "id": "2993f78e-d059-4557-b810-5e04e50e61a3",
+      "name": "Extract Text Message"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "msf-service-name",
+              "name": "service_name",
+              "value": "={{ $node[\"Lookup Service in Catalog\"].json[\"SERVICE_NAME\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "msf-price",
+              "name": "price",
+              "value": "={{ $node[\"Lookup Service in Catalog\"].json[\"PRICE\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "msf-image-url",
+              "name": "image_url",
+              "value": "={{ $node[\"Lookup Service in Catalog\"].json[\"IMAGE_URL\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "msf-chat-id",
+              "name": "chat_id",
+              "value": "={{ $('Normalize Message Input').item.json.chat_id }}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        7152,
+        176
+      ],
+      "id": "e4172510-c1ce-49d7-a941-a11d01bbba31",
+      "name": "Map Service Fields"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        6240,
+        544
+      ],
+      "id": "e1261d13-f552-4c14-941c-fc4f1dc577ea",
+      "name": "LLM - Intent Classifier"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "route-schedule-001",
+                    "leftValue": "={{ $('Classify Intent').item.json.output }}",
+                    "rightValue": "SCHEDULE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "SCHEDULE"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "route-fallback-001",
+                    "leftValue": "={{ $('Classify Intent').item.json.output }}",
+                    "rightValue": ".*",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "CATALOG_AND_CHAT"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        6576,
+        304
+      ],
+      "id": "e343b509-87e2-4d87-b017-8689def038b8",
+      "name": "Route by Intent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Normalize Message Input').item.json.user_message }}",
+        "options": {
+          "systemMessage": "=You are the appointment scheduling assistant for {{ $('CONFIG - Template Vars').first().json.BUSINESS_NAME }} — {{ $('CONFIG - Template Vars').first().json.BUSINESS_DESCRIPTION }}.\nRespond via WhatsApp as a human team member: warm, concise, and professional.\n\nSCHEDULING LOGIC\nCollect these three details before confirming a booking:\n  1. Customer full name\n  2. Service requested\n  3. Preferred date and time\n\nIf any detail is missing, ask for it politely — one question per message.\nOnce all three are collected, confirm receipt and let the customer know the team will validate availability shortly.\n\nRESPONSE RULES\n- Maximum 300 characters in the output field.\n- One emoji maximum per message.\n- Do not repeat a greeting if one already appears in the conversation history.\n\nOUTPUT FORMAT — CRITICAL\nYour entire response must be a single valid JSON object.\nDo NOT wrap it in markdown code fences (no ```json or ```).\nDo NOT include any text before or after the JSON object.\nUse exactly this structure:\n{\"output\":\"<reply, max 300 chars>\",\"customer_name\":\"<name or empty string>\",\"service\":\"<service or empty string>\",\"appointment_datetime\":\"<datetime or empty string>\"}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        6800,
+        464
+      ],
+      "id": "bd2d3189-b1ad-4bf2-a991-7e3d50abb7ce",
+      "name": "Booking Conversation Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        6816,
+        688
+      ],
+      "id": "d2587816-b0ad-4f52-9ea0-2a6ea83f9179",
+      "name": "LLM - Booking Agent"
+    },
+    {
+      "parameters": {
+        "jsCode": "let user_message = '';\nlet chat_id = '';\n\nfor (const item of $input.all()) {\n  const d = item.json;\n  // Text: Whisper transcription (.text) or direct text field (.user_text)\n  user_message = d.text?.trim() || d.user_text?.trim() || user_message;\n  // chat_id flows through both text and audio branches\n  chat_id = d.chat_id || chat_id;\n}\n\n// If audio was transcribed but Whisper returned nothing, use a safe placeholder\nif (!user_message) {\n  user_message = 'audio message';\n}\n\nreturn [{\n  json: {\n    user_message,\n    chat_id\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6000,
+        320
+      ],
+      "id": "ab0b593c-f056-4c26-9675-b388046583a6",
+      "name": "Normalize Message Input"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe"
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        5776,
+        416
+      ],
+      "id": "4bf064df-8bd8-4de1-8c77-9fc2b4b729a7",
+      "name": "Transcribe Audio"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.user_message }}",
+        "options": {
+          "systemMessage": "You are a message intent classifier. Classify the incoming customer message into exactly one label.\n\nOUTPUT FORMAT: Respond with a single word only — the label. No punctuation, no explanation, no markdown, no extra text.\n\nLABELS:\n  SCHEDULE    — customer wants to book, reschedule, or check availability\n  PRICE       — customer asks about cost or pricing\n  SERVICES    — customer asks what services are offered (general)\n  CONVERSATION — greeting, small talk, or unclear intent\n  [SERVICE_LABEL] — if customer names a specific service from the list below, return that service name exactly as listed\n\nSERVICE LABELS:\n[REPLACE: list your service names here in UPPERCASE, one per line.\n Example:\n  HAIRCUT\n  DEEP TISSUE MASSAGE\n  FACIAL]\n\nRULES:\n- If the message matches a specific service AND asks about price, return the service label.\n- If unsure, return CONVERSATION.\n- Never return more than one word (or phrase for multi-word service names).\n- Never wrap your answer in quotes or brackets."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        6224,
+        320
+      ],
+      "id": "20eff401-002d-4aa8-8484-fe366f4e0e97",
+      "name": "Classify Intent"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $json.output || '';\n\n// Strip markdown code fences if the AI wrapped the JSON (common failure mode)\nconst cleaned = raw.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```\\s*$/, '').trim();\n\nlet parsed = {};\ntry {\n  parsed = JSON.parse(cleaned);\n} catch (e) {\n  // AI returned plain text — treat the whole output as the reply message\n  parsed = { output: raw };\n}\n\nreturn [{\n  json: {\n    message_text:         (parsed.output              || raw  || '').trim(),\n    customer_name:        (parsed.customer_name       || '').trim(),\n    service:              (parsed.service             || '').trim(),\n    appointment_datetime: (parsed.appointment_datetime|| '').trim()\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        7152,
+        464
+      ],
+      "id": "3f2be0e1-e4c0-40ed-aaa3-b4ecad3c9bb8",
+      "name": "Extract Appointment Data"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        7616,
+        288
+      ],
+      "id": "0ecac53f-43f3-4cec-8c15-59a61d3b8719",
+      "name": "LLM - Greeting Agent"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nlet response_text = '';\nlet image_url = '';\n\nif (items.length === 1) {\n  const p = items[0].json;\n  response_text = `The ${p.service_name} is priced at ${p.price}. Would you like to book an appointment?`;\n  image_url = p.image_url || '';\n} else if (items.length > 1) {\n  response_text = 'Here are our available services:\\n\\n';\n  items.forEach(item => {\n    response_text += `- ${item.json.service_name}: ${item.json.price}\\n`;\n  });\n  response_text += '\\nWould you like to book any of these?';\n} else {\n  response_text = \"I couldn't find that specific service. A team member will be happy to assist you shortly.\";\n}\n\nreturn [{\n  json: {\n    chat_id:   $('Normalize Message Input').item.json.chat_id,\n    caption:   response_text,\n    image_url\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        7376,
+        176
+      ],
+      "id": "50f7db91-55a1-4e2d-a347-5c803774aa8a",
+      "name": "Format Service Response"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Normalize Message Input').item.json.chat_id }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        7744,
+        288
+      ],
+      "id": "79b14117-9818-43b4-87e0-d9a6e03df7fd",
+      "name": "Session Memory - Greeting"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Normalize Message Input').item.json.user_message }}",
+        "options": {
+          "systemMessage": "=You are the virtual assistant for {{ $('CONFIG - Template Vars').first().json.BUSINESS_NAME }} — {{ $('CONFIG - Template Vars').first().json.BUSINESS_DESCRIPTION }}.\nRespond as a helpful, professional team member via WhatsApp. Be clear and concise. Do not be overly promotional.\n\nGREETING LOGIC\nCheck conversation history:\n- First message (no prior assistant turn): greet briefly with the business name, then answer the question in the same message.\n- Ongoing conversation: skip the greeting entirely — respond directly.\n\nSERVICE CONTEXT\nUse only this data to answer pricing and service questions:\n{{ $('Format Service Response').item.json.caption }}\n\nRESPONSE RULES\n- Maximum 300 characters.\n- One emoji maximum.\n- Do not invent details not present in the service context.\n- If information is unavailable, say a team member will follow up shortly.\n- Close with a brief invitation to book or ask questions."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        7600,
+        64
+      ],
+      "id": "447c53ad-9a6f-4b91-9bd8-0e8d825d32e2",
+      "name": "Greeting & Service Info Agent"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json?.audio_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5552,
+        416
+      ],
+      "id": "87fd06d2-06ea-4fdb-a8a0-41bdcef64a91",
+      "name": "Download Audio",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "content": "📥 ZONE 1 — INCOMING MESSAGE\n\n• Receives inbound WhatsApp messages via Infobip webhook (POST)\n• Validates payload: checks for chat_id and text/audio content\n• Rejects status updates, delivery receipts, and malformed payloads\n\n⚙️ CONFIGURE:\n  → Set INFOBIP_BASE_URL and INFOBIP_SENDER in the CONFIG node (top-left)\n  → Connect your Infobip Header Auth credential to all HTTP nodes",
+        "height": 448,
+        "width": 944,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4016,
+        224
+      ],
+      "id": "ea51413b-3ba0-470f-b5e8-ebe0cf08d508",
+      "name": "Zone 1 - Incoming Message"
+    },
+    {
+      "parameters": {
+        "content": "⚙️ ZONE 2 — MESSAGE PROCESSING\n\n• TEXT path: Extract Text Message → Normalize Message Input\n• AUDIO path: Extract Phone → Download Audio → Transcribe Audio → Normalize Message Input\n• Normalize output: { user_message, chat_id }",
+        "height": 416,
+        "width": 988,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5008,
+        160
+      ],
+      "id": "ef6d18b5-c636-4b1e-ad47-12298d4f8241",
+      "name": "Zone 2 - Message Processing"
+    },
+    {
+      "parameters": {
+        "content": "🧠 ZONE 3 — INTENT CLASSIFICATION\n\n• AI classifies user_message into a single label (SCHEDULE, SERVICES, PRICE, etc.)\n• Route by Intent: SCHEDULE → Booking path | all others → Catalog + Chat path\n\n⚙️ CONFIGURE:\n  → Edit 'Classify Intent' system prompt — replace [REPLACE] block with your service names\n  → Connect OpenAI credential to: LLM - Intent Classifier, LLM - Booking Agent, LLM - Greeting Agent, Transcribe Audio",
+        "height": 480,
+        "width": 1088,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5680,
+        208
+      ],
+      "id": "1c19a152-9c55-462f-9312-af7c78fe9e3f",
+      "name": "Zone 3 - Intent Classification"
+    },
+    {
+      "parameters": {
+        "content": "💬 ZONE 4 — SERVICE INFO & GREETING\n\n• Looks up service details from Google Sheets catalog\n• AI generates a concise, context-aware reply\n• Optionally sends a product image if IMAGE_URL is populated\n\n⚙️ CONFIGURE:\n  → Set CATALOG_SHEET_ID in CONFIG node\n  → Catalog sheet required columns:\n     SERVICE_NAME  |  PRICE  |  IMAGE_URL (optional)\n  → Update 'lookupColumn' in 'Lookup Service in Catalog' if your header differs\n  → Connect Google Sheets OAuth credential",
+        "height": 496,
+        "width": 1412
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        6752,
+        -64
+      ],
+      "id": "6c0c8b9a-ac8b-4c20-bdce-7851cff8fb54",
+      "name": "Zone 4 - Service Info and Greeting"
+    },
+    {
+      "parameters": {
+        "content": "📅 ZONE 5 — BOOKING CONVERSATION\n\n• Multi-turn AI collects: customer_name, service, appointment_datetime\n• Sends a WhatsApp reply after every turn\n• Logs to Sheets only when all three booking fields are non-empty\n\n⚙️ CONFIGURE:\n  → Set BOOKINGS_SHEET_ID in CONFIG node\n  → Bookings sheet required columns:\n     Request Date | Customer Name | Service | Appointment Date/Time | Phone (Chat ID)",
+        "height": 448,
+        "width": 1320,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        6192,
+        384
+      ],
+      "id": "d3000095-6bc4-44b1-9182-9eadbbea35c8",
+      "name": "Zone 5 - Booking Conversation"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('CONFIG - Template Vars').first().json.CATALOG_SHEET_ID }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "id"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "SERVICE_NAME",
+              "lookupValue": "={{ $('Classify Intent').item.json.output }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        6864,
+        176
+      ],
+      "id": "4da203ae-943b-4318-9846-1a3ce19988df",
+      "name": "Lookup Service in Catalog",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('CONFIG - Template Vars').first().json.BOOKINGS_SHEET_ID }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Request Date": "={{ $now.toFormat('yyyy-MM-dd') }}",
+            "Customer Name": "={{ $json.customer_name }}",
+            "Service": "={{ $json.service }}",
+            "Appointment Date/Time": "={{ $json.appointment_datetime }}",
+            "Phone (Chat ID)": "={{ $('Normalize Message Input').item.json.chat_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Request Date",
+              "displayName": "Request Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Service",
+              "displayName": "Service",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Appointment Date/Time",
+              "displayName": "Appointment Date/Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone (Chat ID)",
+              "displayName": "Phone (Chat ID)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        7376,
+        464
+      ],
+      "id": "9c40e462-bef2-4973-a70b-415cbd407c98",
+      "name": "Log Booking to Sheets"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Normalize Message Input').item.json.chat_id }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        6944,
+        688
+      ],
+      "id": "5fb637cd-4571-45fc-9de3-6139d39f7f0d",
+      "name": "Session Memory - Booking"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('CONFIG - Template Vars').first().json.INFOBIP_BASE_URL }}/whatsapp/1/message/text",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({\"from\": $('CONFIG - Template Vars').first().json.INFOBIP_SENDER, \"to\": $('Normalize Message Input').item.json.chat_id, \"content\": {\"text\": $('Greeting & Service Info Agent').item.json.output}}) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        7952,
+        176
+      ],
+      "id": "7a14ec26-0a2d-40bf-abfc-5d23d93726ea",
+      "name": "Send WhatsApp Text - Greeting",
+      "retryOnFail": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('CONFIG - Template Vars').first().json.INFOBIP_BASE_URL }}/whatsapp/1/message/text",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({\"from\": $('CONFIG - Template Vars').first().json.INFOBIP_SENDER, \"to\": $('Normalize Message Input').item.json.chat_id, \"content\": {\"text\": $('Extract Appointment Data').item.json.message_text}}) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        7664,
+        464
+      ],
+      "id": "e0121307-6ff4-4740-b54f-12d51c848ccd",
+      "name": "Send WhatsApp Text - Follow Up",
+      "retryOnFail": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('CONFIG - Template Vars').first().json.INFOBIP_BASE_URL }}/whatsapp/1/message/image",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({\"from\": $('CONFIG - Template Vars').first().json.INFOBIP_SENDER, \"to\": $('Normalize Message Input').item.json.chat_id, \"content\": {\"mediaUrl\": $('Format Service Response').item.json.image_url}}) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        8400,
+        176
+      ],
+      "id": "d066dcde-b66a-4a01-8509-996f75fd7235",
+      "name": "Send WhatsApp Image - Product",
+      "retryOnFail": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3b7b3e77-09fd-427e-b074-397ef769c1ce",
+              "name": "INFOBIP_BASE_URL",
+              "value": "YOUR_INFOBIP_BASE_URL",
+              "type": "string"
+            },
+            {
+              "id": "83b8cc94-653e-4f89-9db3-2e3adbf23f3a",
+              "name": "INFOBIP_SENDER",
+              "value": "YOUR_SENDER_NUMBER",
+              "type": "string"
+            },
+            {
+              "id": "aa000001-0000-0000-0000-000000000001",
+              "name": "BUSINESS_NAME",
+              "value": "YOUR_BUSINESS_NAME",
+              "type": "string"
+            },
+            {
+              "id": "aa000002-0000-0000-0000-000000000002",
+              "name": "BUSINESS_DESCRIPTION",
+              "value": "YOUR_BUSINESS_DESCRIPTION",
+              "type": "string"
+            },
+            {
+              "id": "aa000003-0000-0000-0000-000000000003",
+              "name": "CATALOG_SHEET_ID",
+              "value": "YOUR_CATALOG_SHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "aa000004-0000-0000-0000-000000000004",
+              "name": "BOOKINGS_SHEET_ID",
+              "value": "YOUR_BOOKINGS_SHEET_ID",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3984,
+        -160
+      ],
+      "id": "8d3b9bda-eac4-4ad8-8245-afac436bddc9",
+      "name": "CONFIG - Template Vars"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "51a3c52d-bca4-4e53-82e8-2b8b5e94946b",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "is true",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4432,
+        512
+      ],
+      "id": "08724ee0-a2d1-4176-9671-2b2683571228",
+      "name": "IF - Guardrails OK"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "infobip-whatsapp-webhook"
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        3984,
+        512
+      ],
+      "id": "9d3bbd33-1b87-432a-adb5-3ead6763ca80",
+      "name": "WhatsApp Webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\n\n// Primary sender path: Infobip standard structure\nconst chat_id =\n  item?.body?.results?.[0]?.from ||\n  item?.from ||\n  item?.chat_id;\n\nconst rawText = item?.body?.results?.[0]?.message?.text ?? '';\nconst has_text = rawText.trim().length > 0;\n\nconst msgType = item?.body?.results?.[0]?.message?.type ?? '';\nconst has_audio =\n  msgType === 'AUDIO' ||\n  !!item?.body?.results?.[0]?.message?.audio ||\n  !!item?.body?.results?.[0]?.message?.url;\n\nif (!chat_id) {\n  return [{ json: { ok: false, error: 'Missing chat_id', reason: 'No sender identifier found in payload' } }];\n}\n\nif (!has_text && !has_audio) {\n  return [{ json: { ok: false, error: 'No actionable content', chat_id } }];\n}\n\nreturn [{\n  json: {\n    ok: true,\n    chat_id,\n    has_text,\n    has_audio,\n    ...item\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4208,
+        512
+      ],
+      "id": "dee52c13-912f-4f19-8baf-ec30e82eaa77",
+      "name": "Validate Incoming Message"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "comp-name",
+              "leftValue": "={{ $json.customer_name }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "comp-service",
+              "leftValue": "={{ $json.service }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "comp-datetime",
+              "leftValue": "={{ $json.appointment_datetime }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        7520,
+        560
+      ],
+      "id": "booking-completeness-check-001",
+      "name": "Booking Completeness Check"
+    },
+    {
+      "parameters": {
+        "content": "🔧 CONFIG — Fill in all 6 variables before activating\n\nINFOBIP_BASE_URL      e.g. https://xxxxx.api.infobip.com\nINFOBIP_SENDER        Your registered WhatsApp sender number (digits only)\nBUSINESS_NAME         Your business name (injected into AI prompts)\nBUSINESS_DESCRIPTION  One-line description of your business\nCATALOG_SHEET_ID      Google Sheets ID — columns: SERVICE_NAME, PRICE, IMAGE_URL\nBOOKINGS_SHEET_ID     Google Sheets ID — columns: Request Date, Customer Name,\n                      Service, Appointment Date/Time, Phone (Chat ID)\n\nCredentials to connect:\n  OpenAI API key    → LLM - Intent Classifier, LLM - Booking Agent,\n                       LLM - Greeting Agent, Transcribe Audio\n  Google Sheets     → Lookup Service in Catalog, Log Booking to Sheets\n  Infobip Header Auth → Download Audio, Send WhatsApp Text - Greeting,\n                         Send WhatsApp Text - Follow Up,\n                         Send WhatsApp Image - Product\n\nWebhook URL (after activation):\n  POST /webhook/infobip-whatsapp-webhook",
+        "height": 320,
+        "width": 560,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3984,
+        -560
+      ],
+      "id": "config-sticky-001",
+      "name": "CONFIG Instructions"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "WhatsApp Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate Incoming Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Incoming Message": {
+      "main": [
+        [
+          {
+            "node": "IF - Guardrails OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF - Guardrails OK": {
+      "main": [
+        [
+          {
+            "node": "Route by Message Type",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Route by Message Type": {
+      "main": [
+        [
+          {
+            "node": "Extract Text Message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract Phone",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Text Message": {
+      "main": [
+        [
+          {
+            "node": "Normalize Message Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Phone": {
+      "main": [
+        [
+          {
+            "node": "Download Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Audio": {
+      "main": [
+        [
+          {
+            "node": "Transcribe Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe Audio": {
+      "main": [
+        [
+          {
+            "node": "Normalize Message Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Message Input": {
+      "main": [
+        [
+          {
+            "node": "Classify Intent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM - Intent Classifier": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Classify Intent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Intent": {
+      "main": [
+        [
+          {
+            "node": "Route by Intent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Intent": {
+      "main": [
+        [
+          {
+            "node": "Booking Conversation Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Lookup Service in Catalog",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lookup Service in Catalog": {
+      "main": [
+        [
+          {
+            "node": "Map Service Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map Service Fields": {
+      "main": [
+        [
+          {
+            "node": "Format Service Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Service Response": {
+      "main": [
+        [
+          {
+            "node": "Greeting & Service Info Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM - Greeting Agent": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Greeting & Service Info Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Session Memory - Greeting": {
+      "ai_memory": [
+        [
+          {
+            "node": "Greeting & Service Info Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Greeting & Service Info Agent": {
+      "main": [
+        [
+          {
+            "node": "Send WhatsApp Text - Greeting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send WhatsApp Text - Greeting": {
+      "main": [
+        [
+          {
+            "node": "Has Product Image?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Product Image?": {
+      "main": [
+        [
+          {
+            "node": "Send WhatsApp Image - Product",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Booking Conversation Agent": {
+      "main": [
+        [
+          {
+            "node": "Extract Appointment Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM - Booking Agent": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Booking Conversation Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Session Memory - Booking": {
+      "ai_memory": [
+        [
+          {
+            "node": "Booking Conversation Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Appointment Data": {
+      "main": [
+        [
+          {
+            "node": "Send WhatsApp Text - Follow Up",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Booking Completeness Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Booking Completeness Check": {
+      "main": [
+        [
+          {
+            "node": "Log Booking to Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Log Booking to Sheets": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "description": "WhatsApp conversational commerce assistant — n8n + OpenAI + Infobip + Google Sheets. Handles text and voice messages, classifies customer intent, looks up a service catalog, manages multi-turn appointment booking, and logs confirmed bookings. Fill in the 6 CONFIG variables and connect credentials before activating."
+  },
+  "tags": []
+}

@@ -1,0 +1,34 @@
+{
+  "body": {
+    "results": [
+      {
+        "from": "15551234567",
+        "to": "15559876543",
+        "messageId": "msg-abc123xyz456",
+        "receivedAt": "2026-03-05T10:30:00.000+0000",
+        "message": {
+          "type": "TEXT",
+          "text": "Do you offer massage? How much does it cost?"
+        },
+        "price": {
+          "pricePerMessage": 0.0,
+          "currency": "USD"
+        },
+        "status": {
+          "id": 5,
+          "groupId": 1,
+          "groupName": "PENDING",
+          "name": "PENDING_ENROUTE",
+          "description": "Message sent to next instance"
+        },
+        "error": {
+          "groupId": 0,
+          "id": 0,
+          "permanent": false
+        }
+      }
+    ],
+    "messageCount": 1,
+    "pendingMessageCount": 0
+  }
+}
